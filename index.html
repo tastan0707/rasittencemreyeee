@@ -1,0 +1,152 @@
+from pathlib import Path
+
+# Create the final single-file index.html. It expects the user's local MP3
+# to be named "muzik.mp3" and placed beside this file.
+html = r'''<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cemre — Küçük Bir Evren</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+:root{--bg:#090708;--burg:#681f32;--burg2:#a94863;--cream:#f3e8dc;--muted:#ad9da1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#241017 0%,#090708 42%,#050405 100%);color:var(--cream);font-family:Inter,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:90px 90px}
+.hidden{display:none!important}button{font:inherit}
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate-card{width:min(440px,100%);text-align:center;padding:48px 30px;border:1px solid #6e3a48;border-radius:28px;background:rgba(18,13,16,.82);backdrop-filter:blur(18px);box-shadow:0 30px 100px rgba(0,0,0,.6)}
+.flower{font-size:42px}.gate-card h1,h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:600}
+.gate-card h1{font-size:50px;margin:12px 0 2px}.subtitle{color:var(--muted);font-size:13px;letter-spacing:2px;text-transform:uppercase}
+input{width:100%;margin:28px 0 12px;padding:16px 18px;border-radius:14px;border:1px solid #53303b;background:#0c090b;color:white;outline:none;text-align:center;font-size:20px;letter-spacing:4px}
+.primary{width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#6d2035,#a4445f);color:white;cursor:pointer;font-weight:600}
+.error{height:20px;color:#d67c92;font-size:12px;margin-top:8px}
+nav{position:fixed;z-index:10;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border:1px solid #3b252c;background:rgba(8,6,7,.7);backdrop-filter:blur(14px);border-radius:999px}
+nav a{color:#cdbec2;text-decoration:none;font-size:11px;padding:9px 13px;border-radius:999px;white-space:nowrap}
+.music{position:fixed;right:18px;top:18px;z-index:20;padding:10px 14px;border:1px solid #56303d;border-radius:999px;background:rgba(12,8,10,.85);color:#ead9dd;cursor:pointer;backdrop-filter:blur(12px)}
+.music.playing{border-color:#a94863;color:#f4b9c8;box-shadow:0 0 20px rgba(169,72,99,.2)}
+section{min-height:100vh;padding:110px 22px 80px;display:grid;place-items:center;position:relative}.container{width:min(1050px,100%)}
+.hero{text-align:center}.hero .mini{font-size:13px;letter-spacing:4px;color:#c58b9b;text-transform:uppercase}
+.hero h1{font-size:clamp(70px,14vw,150px);line-height:.78;margin:25px 0}.hero h1 span{color:#a94863}
+.hero p{max-width:590px;margin:auto;color:var(--muted);line-height:1.8}.scroll{margin-top:45px;color:#b994a0;font-size:11px;letter-spacing:3px}
+.flower-float{position:absolute;font-size:25px;animation:float 5s ease-in-out infinite;opacity:.7}.f1{left:12%;top:30%}.f2{right:12%;top:42%;animation-delay:1.3s}.f3{left:22%;bottom:18%;animation-delay:2.2s}
+@keyframes float{50%{transform:translateY(-18px) rotate(8deg)}}
+.title{text-align:center;margin-bottom:35px}.title small{color:#a94863;letter-spacing:3px;text-transform:uppercase}.title h2{font-size:55px;margin:8px 0}.title p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{min-height:155px;padding:25px;border:1px solid #34242a;border-radius:22px;background:linear-gradient(145deg,rgba(27,17,21,.9),rgba(12,9,10,.8));transition:.3s}
+.card:hover{transform:translateY(-6px);border-color:#71404e}.card .icon{font-size:28px}.card h3{font-size:25px;margin:12px 0 6px}.card p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.quote{margin-top:28px;padding:30px;text-align:center;border-left:1px solid #8e4056;border-right:1px solid #8e4056;font-family:"Cormorant Garamond";font-size:28px}
+.love-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.love-box{padding:35px;border-radius:24px;background:#100b0e;border:1px solid #36232a}.love-box h3{font-size:30px;margin-top:0}.love-box p{color:#c2b2b5;line-height:1.8}
+.badge{display:inline-block;padding:8px 12px;border-radius:999px;background:#24131a;color:#d59caf;font-size:12px;margin:4px}
+.secret{text-align:center;padding:60px 25px;border-radius:30px;border:1px solid #5a3040;background:radial-gradient(circle at center,#2a121b,#10090d 65%)}
+.secret h2{font-size:60px;margin:10px 0}.secret p{max-width:600px;margin:15px auto;color:#c6b7ba;line-height:1.8}.secret-btn{margin-top:18px;width:auto;padding:14px 25px}
+#message{margin:25px auto 0;max-width:650px;padding:25px;border-radius:20px;background:#080607;border:1px solid #39242c;color:#ead8d0;line-height:1.8}
+footer{text-align:center;padding:35px;color:#76676b;font-size:11px;letter-spacing:2px}
+@media(max-width:700px){nav{width:calc(100% - 24px);left:12px;transform:none;justify-content:flex-start;overflow:auto}.music{top:70px;right:12px}.grid,.love-grid{grid-template-columns:1fr}.hero h1{font-size:82px}.title h2{font-size:44px}}
+</style>
+</head>
+<body>
+
+<audio id="music" loop preload="auto">
+  <source src="muzik.mp3" type="audio/mpeg">
+</audio>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="flower">🌼</div>
+    <div class="subtitle">küçük bir sır</div>
+    <h1>Cemre</h1>
+    <p style="color:#a99b9f">Burası herkes için değil.</p>
+    <input id="password" type="text" inputmode="decimal" autocomplete="off" placeholder="25,07" maxlength="5">
+    <button class="primary" onclick="unlock()">İçeri Gir</button>
+    <div class="error" id="error"></div>
+  </div>
+</div>
+
+<div id="site" class="hidden">
+<nav><a href="#home">Cemre</a><a href="#world">Evreni</a><a href="#favorites">Sevdikleri</a><a href="#us">Biz</a><a href="#secret">Sır</a></nav>
+<button class="music" id="musicBtn" onclick="toggleMusic()">♫ Müziği Aç</button>
+
+<section id="home"><div class="hero container">
+<div class="mini">25.07 — başlangıç</div>
+<h1>Ce<span>mre</span></h1>
+<p>Bazı insanlar hayatına sessizce girer.<br>Sonra kahve, papatya, bordo ve biraz da “eşek” olur. 🌼</p>
+<div class="scroll">AŞAĞI KAYDIR ↓</div>
+</div><div class="flower-float f1">🌼</div><div class="flower-float f2">✦</div><div class="flower-float f3">🌼</div></section>
+
+<section id="world"><div class="container">
+<div class="title"><small>01 / onun dünyası</small><h2>Cemre'nin Küçük Evreni</h2><p>Biraz minnoş, biraz eşek, biraz da fazla güzel.</p></div>
+<div class="grid">
+<div class="card"><div class="icon">🍷</div><h3>Bordo</h3><p>Rengi bile karakteri kadar iddialı.</p></div>
+<div class="card"><div class="icon">🌼</div><h3>Papatya</h3><p>Sade, tatlı ve kendi halinde.</p></div>
+<div class="card"><div class="icon">☕</div><h3>Kahve</h3><p>Günün doğru başlaması için küçük bir ritüel.</p></div>
+<div class="card"><div class="icon">🐈</div><h3>Kediler</h3><p>Minnoşluk konusunda ciddi rakipleri var.</p></div>
+<div class="card"><div class="icon">🎸</div><h3>Mor ve Ötesi</h3><p>Biraz müzik, biraz duygu.</p></div>
+<div class="card"><div class="icon">🐉</div><h3>Game of Thrones</h3><p>Taht savaşları bile Cemre'nin dünyasına dahil.</p></div>
+</div>
+<div class="quote">“Yeni şeyler keşfetmek, gezmek, yemek yemek… ve arada biraz eşek olmak.”</div>
+</div></section>
+
+<section id="favorites"><div class="container">
+<div class="title"><small>02 / küçük detaylar</small><h2>Cemre Ne Sever?</h2><p>Onu oluşturan küçük parçalar.</p></div>
+<div style="text-align:center;margin-bottom:20px">
+<span class="badge">🍰 Ekler</span><span class="badge">🌶️ Kuru biber dolması</span><span class="badge">🥤 Kola</span><span class="badge">🌿 Sage</span><span class="badge">👗 Bershka</span><span class="badge">☀️ Gündüz</span><span class="badge">🇯🇵 Japonya</span><span class="badge">🌸 La Vie Est Belle</span><span class="badge">🤎 Vanilla Nude</span>
+</div>
+<div class="grid">
+<div class="card"><div class="icon">🍽️</div><h3>Yemek</h3><p>Yeni tatlar denemek ve güzel bir şeyler yemek.</p></div>
+<div class="card"><div class="icon">🗺️</div><h3>Keşfetmek</h3><p>Yeni yerler görmek, gezmek ve yeni şeyler keşfetmek.</p></div>
+<div class="card"><div class="icon">🇯🇵</div><h3>Japonya</h3><p>Bir gün gidilecekler listesinde özel bir yer.</p></div>
+</div></div></section>
+
+<section id="us"><div class="container">
+<div class="title"><small>03 / biraz da biz</small><h2>25.07</h2><p>Bir tarihten biraz daha fazlası.</p></div>
+<div class="love-grid">
+<div class="love-box"><h3>Senin en güzel hallerin</h3><p>Tatlılık yapman.<br>Minnoş olman.<br>Ve tabii ki… <strong>eşek olman.</strong> 🫏</p></div>
+<div class="love-box"><h3>Bizim kelimemiz</h3><p>Bazı kelimelerin sözlükte bir anlamı vardır. Bazılarının ise sadece iki kişi arasında.</p><div style="font-family:'Cormorant Garamond';font-size:45px;color:#a94863">“eşek”</div></div>
+</div></div></section>
+
+<section id="secret"><div class="container"><div class="secret">
+<div style="font-size:40px">🌼 🖤 🌼</div><h2>Gizli Bir Şey</h2>
+<p>Buraya kadar geldiysen artık son kapıyı da açabilirsin. Ama dikkat et… içeride biraz fazla tatlılık olabilir.</p>
+<button class="primary secret-btn" onclick="reveal()">Sırrı Aç</button>
+<div id="message" class="hidden"><strong>Şşşt… Cemre.</strong><br><br>
+Bu site belki sadece birkaç sayfa koddan oluşuyor ama içindeki küçük detayların hepsi seni anlatıyor. 🌼<br><br>
+Bordo, kahve, papatya, Japonya, müzik, gezmek, yemek… ve arada ortaya çıkan o meşhur <strong>eşeklik.</strong> 🫏<br><br>
+<span style="color:#b85b74">25.07'nin güzel bir başlangıç olması dileğiyle.</span></div>
+</div></div></section>
+
+<footer>25.07 · CEMRE · küçük bir evren</footer>
+</div>
+
+<script>
+function unlock(){
+ const value=document.getElementById('password').value.trim();
+ const err=document.getElementById('error');
+ if(value==='25,07'||value==='25.07'){
+   document.getElementById('gate').classList.add('hidden');
+   document.getElementById('site').classList.remove('hidden');
+   window.scrollTo(0,0);
+   const music=document.getElementById('music');
+   music.play().then(()=>setMusicOn()).catch(()=>{});
+ }else{
+   err.textContent='Hmm… bu kapı sadece doğru kişiye açılıyor. 🌼';
+   document.getElementById('password').value='';
+   document.getElementById('password').focus();
+ }
+}
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+function setMusicOn(){const b=document.getElementById('musicBtn');b.textContent='♫ Müziği Kapat';b.classList.add('playing')}
+function setMusicOff(){const b=document.getElementById('musicBtn');b.textContent='♫ Müziği Aç';b.classList.remove('playing')}
+function toggleMusic(){
+ const m=document.getElementById('music');
+ if(m.paused){m.play().then(setMusicOn).catch(()=>alert('muzik.mp3 dosyası index.html ile aynı klasörde olmalı.'))}
+ else{m.pause();setMusicOff()}
+}
+function reveal(){document.getElementById('message').classList.remove('hidden');document.querySelector('.secret-btn').textContent='🫏 Sır Açıldı'}
+</script>
+</body>
+</html>'''
+
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(path)
